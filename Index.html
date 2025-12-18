@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fly - The Global Middleman</title>
+    <style>
+        /* WhatsApp-like Styling */
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #ece5dd; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+        #header { background: #075e54; color: white; padding: 15px; padding-top: 50px; text-align: center; font-weight: bold; font-size: 18px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 12px; border-radius: 8px; max-width: 80%; word-wrap: break-word; font-size: 15px; line-height: 1.4; box-shadow: 0 1px 1px rgba(0,0,0,0.1); }
+        .bot { background: white; align-self: flex-start; border-top-left-radius: 0; }
+        .user { background: #dcf8c6; align-self: flex-end; border-top-right-radius: 0; }
+        .timestamp { font-size: 10px; color: #999; text-align: right; margin-top: 4px; }
+        
+        #input-area { background: #f0f0f0; padding: 10px; display: flex; gap: 10px; align-items: center; border-top: 1px solid #ddd; padding-bottom: 20px; }
+        input { flex: 1; padding: 12px; border: none; border-radius: 20px; outline: none; font-size: 16px; background: white; }
+        button { background: #075e54; color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="header">Fly Business Account ✅</div>
+    <div id="chat">
+        <div class="msg bot">
+            Welcome to <b>Fly</b> ✈️<br><br>
+            We are the world's middleman for P2P Logistics & Cashless Trade.<br><br>
+            <b>How can we help?</b><br>
+            1. 📦 Send a Package<br>
+            2. 🔄 Swap / Barter<br>
+            3. 💰 My Wallet<br>
+            4. 🌍 Speak to a Rep (Cash-Out)
+            <div class="timestamp">10:00 AM</div>
+        </div>
+    </div>
+    <div id="input-area">
+        <input type="text" id="user-input" placeholder="Message...">
+        <button onclick="sendMsg()">➤</button>
+    </div>
+
+    <script>
+        // --- THE BRAIN: FLY CORE LOGIC ---
+        
+        // 1. Internal Wallet (The "Neobank")
+        let wallet = { balance: 50000, currency: 'NGN', escrow: 0 };
+        let userStage = 'menu'; // Tracks where the user is in the conversation
+
+        function sendMsg() {
+            const input = document.getElementById('user-input');
+            const chat = document.getElementById('chat');
+            const text = input.value.trim();
+            if (!text) return;
+
+            // Add USER message
+            chat.innerHTML += `<div class="msg user">${text}<div class="timestamp">${getTime()}</div></div>`;
+            input.value = '';
+            chat.scrollTop = chat.scrollHeight;
+
+            // BOT LOGIC (Simulating the Server)
+            setTimeout(() => {
+                let reply = "";
+                const cleanText = text.toLowerCase();
+
+                // MAIN MENU LOGIC
+                if (cleanText === 'hi' || cleanText === 'menu') {
+                    reply = "<b>Main Menu:</b><br>1. 📦 Send Package<br>2. 🔄 Swap Items<br>3. 💰 Wallet Balance<br>4. 🌍 Local Cash-Out";
+                    userStage = 'menu';
+                } 
+                
+                // 1. LOGISTICS FLOW
+                else if (cleanText === '1' || (userStage === 'menu' && cleanText.includes('send'))) {
+                    reply = "📦 <b>P2P Logistics</b><br>Where is the package going?<br>(e.g., Dubai, London, Lagos)";
+                    userStage = 'logistics_dest';
+                }
+                else if (userStage === 'logistics_dest') {
+                    reply = `✅ We have 3 travelers going to <b>${text}</b> tomorrow.<br><br><b>Estimated Fee:</b> $40<br><b>Fly Commission (20%):</b> $8<br><br>Type <b>"Confirm"</b> to lock this price.`;
+                    userStage = 'logistics_confirm';
+                }
+                else if (userStage === 'logistics_confirm' && cleanText.includes('confirm')) {
+                    reply = "🎉 <b>Trip Matched!</b><br>Please meet the traveler at the Airport Hub for <b>Open Box Verification</b>.<br><br>Funds are now held in Escrow.";
+                    userStage = 'menu';
+                }
+
+                // 2. BARTER FLOW
+                else if (cleanText === '2') {
+                    reply = "🔄 <b>Fly Swap</b><br>Please upload a photo of the item you want to swap (or type the name).";
+                    userStage = 'barter_upload';
+                }
+                else if (userStage === 'barter_upload') {
+                    reply = `📸 Item <b>"${text}"</b> added to the Global Catalog!<br><br>We found a match in London who wants this. They are offering an <b>iPhone 12</b>.<br><br>Type <b>"Accept"</b> to start the swap.`;
+                    userStage = 'barter_match';
+                }
+
+                // 3. WALLET FLOW
+                else if (cleanText === '3') {
+                    reply = `💰 <b>Fly Wallet</b><br>Balance: <b>${wallet.currency} ${wallet.balance.toLocaleString()}</b><br>Escrow: ${wallet.currency} ${wallet.escrow}<br><br>Reply <b>"Withdraw"</b> to get cash via a Rep.`;
+                }
+
+                // DEFAULT
+                else {
+                    reply = "I didn't understand that. Type <b>Menu</b> to restart.";
+                    userStage = 'menu';
+                }
+
+                // Add BOT message
+                chat.innerHTML += `<div class="msg bot">${reply}<div class="timestamp">${getTime()}</div></div>`;
+                chat.scrollTop = chat.scrollHeight;
+            }, 600); // 0.6 second delay to feel like a real bot
+        }
+
+        function getTime() {
+            const now = new Date();
+            return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+    </script>
+</body>
+</html>
